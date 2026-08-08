@@ -1,4 +1,10 @@
 r_dir_file(vendor_thermal-engine, vendor_sysfs_battery_supply)
+
+# It also reads the per-rail thermal caps (num_system_temp_levels) off the
+# wireless and dc supplies. Those land on the generic sysfs label rather than
+# vendor_sysfs_battery_supply - see the note in genfs_contexts - so the grant
+# above does not cover them.
+r_dir_file(vendor_thermal-engine, sysfs)
 r_dir_file(vendor_thermal-engine, sysfs_msm_subsys)
 get_prop(vendor_thermal-engine, moto_boot_prop)
 allow vendor_thermal-engine { proc_stat proc_loadavg }:file r_file_perms;

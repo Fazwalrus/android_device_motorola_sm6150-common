@@ -1,0 +1,7 @@
+# Sensor calibration lives in the persist sensors dir. The daemon does not just
+# read it - it rewrites calibration on every run and creates a diag FIFO there -
+# so it needs write on the dir and rw on both the regular files and the fifo,
+# not only search.
+allow vendor_sensors_qti vendor_persist_sensors_file:dir rw_dir_perms;
+allow vendor_sensors_qti vendor_persist_sensors_file:file create_file_perms;
+allow vendor_sensors_qti vendor_persist_sensors_file:fifo_file rw_file_perms;

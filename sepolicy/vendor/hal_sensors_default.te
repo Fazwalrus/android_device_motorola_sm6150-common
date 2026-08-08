@@ -4,3 +4,10 @@ allow hal_sensors_default sysfs:file rw_file_perms;
 
 allow hal_sensors_default vendor_sysfs_laser:dir r_dir_perms;
 allow hal_sensors_default vendor_sysfs_laser:file { setattr rw_file_perms };
+
+# Reads sensor wiring (i2c bus, interrupt gpio) out of the device tree, which
+# lives under /sys/firmware/devicetree/base/soc.
+allow hal_sensors_default vendor_sysfs_devicetree_soc:dir search;
+
+# Listens for sensor hotplug/state uevents from the kernel.
+allow hal_sensors_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;

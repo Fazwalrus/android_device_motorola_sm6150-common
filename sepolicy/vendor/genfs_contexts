@@ -28,6 +28,19 @@ genfscon sysfs /devices/platform/soc/soc:qcom,dsi-display/dsi_display_cabc      
 genfscon sysfs /devices/platform/soc/soc:qcom,dsi-display/dsi_display_hbm             u:object_r:sysfs_livedisplay_tuneable:s0
 
 # Health
+#
+# NOTE: none of these match on foles. Its kernel exposes the charger as plain
+# "qcom,qpnp-smb5" (no -mmi suffix) and the fuel gauge as "qpnp,qg", so every
+# power supply - battery, bms, main, usb, usbeb, dc, wireless, pc_port - falls
+# back to the generic sysfs label instead. Everything works today because the
+# domains that read them already hold broad sysfs grants.
+#
+# Adding the correct prefixes is the right fix, but it is not a free relabel:
+# it would REMOVE those nodes from the generic sysfs label and every reader
+# (healthd, the health HAL, charge_only_mode, thermal-engine, system_suspend,
+# the mods stack reading usbeb) would need an explicit grant for the new type
+# or battery reporting breaks. That needs a full charge/discharge test pass to
+# land safely, so it is deliberately left alone rather than done blind.
 genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-00/c440000.qcom,spmi:qcom,pm6150@0:qcom,qpnp-smb5-mmi/power_supply u:object_r:vendor_sysfs_battery_supply:s0
 genfscon sysfs /devices/platform/soc/soc:mmi_chrg_manager/power_supply/mmi_chrg_manager                                                u:object_r:vendor_sysfs_battery_supply:s0
 genfscon sysfs /devices/platform/soc/a8c000.i2c/i2c-2/2-0065/power_supply/bq2597x-standalone                                           u:object_r:vendor_sysfs_battery_supply:s0
@@ -44,3 +57,4 @@ genfscon sysfs /devices/platform/soc/a80000.spi/spi_master/spi2/spi2.0          
 
 # Thermal
 genfscon sysfs /devices/virtual/hwmon                                           u:object_r:sysfs_hwmon:s0
+

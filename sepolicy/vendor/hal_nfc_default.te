@@ -1,0 +1,2 @@
+# NFC keeps its stored data under /data/vendor/nfc.
+allow hal_nfc_default vendor_nfc_vendor_data_file:dir search;
