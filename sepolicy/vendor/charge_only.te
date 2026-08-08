@@ -93,3 +93,16 @@ get_prop(charge_only, powerctl_prop)
 set_prop(charge_only, powerctl_prop)
 get_prop(charge_only, vendor_display_prop)
 get_prop(charge_only, moto_boot_prop)
+
+# At boot, ~60 domains (logd, lmkd, zygote, vold, surfaceflinger, ...) each trip
+# a single read denial on /vendor/bin/charge_only_mode. Verified: the file and
+# its label are correct, the service is 'disabled' and never starts
+# (init.svc.vendor.charge_only_mode is unset), and init only execv()s service
+# binaries - it never opens them - so this isn't a leaked fd from init. No other
+# exec_type on the device shows this, only charge_only_exec.
+#
+# The exact trigger is unidentified. Nothing outside the charge_only domain has
+# any reason to read the binary, and the alternative - granting 60 domains read
+# on an executable - is clearly worse, so silence it instead. Revisit if the
+# charge-only path ever misbehaves.
+dontaudit domain charge_only_exec:file read;
